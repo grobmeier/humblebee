@@ -3,11 +3,12 @@ import type { Page } from "@playwright/test";
 export type MockOptions = {
   archivedEntrySource?: boolean;
   emptyDay?: boolean;
+  populatedReports?: boolean;
   reportPreferences?: Record<string, unknown> | null;
 };
 
 export async function installHumbleBeeMock(page: Page, options: MockOptions = {}) {
-  await page.addInitScript(({ archivedEntrySource, emptyDay, reportPreferences }) => {
+  await page.addInitScript(({ archivedEntrySource, emptyDay, populatedReports, reportPreferences }) => {
     let databasePath = "/test/humblebee-accounting.db";
     const workItems = [
       { id: 1, name: "Accounting", parentId: null, depth: 0, status: "ACTIVE" },
@@ -54,6 +55,15 @@ export async function installHumbleBeeMock(page: Page, options: MockOptions = {}
     Object.defineProperty(window, "__humblebeeTest", { value: state, configurable: false });
 
     const emptyReport = { rows: [], empty: true, totalDuration: "00:00" };
+    const reportRow = { projectId: 1, taskId: 2, projectName: "Accounting", taskName: "Monthly reconciliation",
+      date: "20.09.2026", startTime: "08:00", endTime: "09:00", duration: "01:00",
+      description: "Checked and reconciled the September transactions." };
+    const populatedReport = {
+      rows: [reportRow], empty: false, totalDuration: "01:00",
+      groups: [{ projectId: 1, projectName: "Accounting", rows: [reportRow], totalDuration: "01:00" }],
+      dailyRows: [{ date: reportRow.date, totalDuration: "01:00", projectDuration: "01:00" }]
+    };
+    const reportFixture = populatedReports ? populatedReport : emptyReport;
     const stopwatches: Record<string, unknown>[] = [];
     const bookedSeconds = emptyDay ? 0 : 3600;
     const timeDay = (date: string) => ({
@@ -112,12 +122,12 @@ export async function installHumbleBeeMock(page: Page, options: MockOptions = {}
             };
           },
           GetRecentNotes: async () => ["• Prüfung │ März\nZweite Zeile", "Quarterly review"],
-          GetTimesheetReport: async (request: Record<string, unknown>) => { state.reportRequests.push({ report: "timesheet", request }); return emptyReport; },
+          GetTimesheetReport: async (request: Record<string, unknown>) => { state.reportRequests.push({ report: "timesheet", request }); return reportFixture; },
           GetTimeDay: async (date: string) => timeDay(date),
-          GetWorktimeByMonthReport: async (request: Record<string, unknown>) => { state.reportRequests.push({ report: "worktime-by-month", request }); return emptyReport; },
-          GetWorktimeGroupedByProjectReport: async (request: Record<string, unknown>) => { state.reportRequests.push({ report: "worktime-grouped-by-project", request }); return emptyReport; },
-          GetWorktimeProjectDetailsReport: async (request: Record<string, unknown>) => { state.reportRequests.push({ report: "worktime-project-details", request }); return emptyReport; },
-          GetWorktimeTaskDetailsReport: async (request: Record<string, unknown>) => { state.reportRequests.push({ report: "worktime-task-details", request }); return emptyReport; },
+          GetWorktimeByMonthReport: async (request: Record<string, unknown>) => { state.reportRequests.push({ report: "worktime-by-month", request }); return reportFixture; },
+          GetWorktimeGroupedByProjectReport: async (request: Record<string, unknown>) => { state.reportRequests.push({ report: "worktime-grouped-by-project", request }); return reportFixture; },
+          GetWorktimeProjectDetailsReport: async (request: Record<string, unknown>) => { state.reportRequests.push({ report: "worktime-project-details", request }); return reportFixture; },
+          GetWorktimeTaskDetailsReport: async (request: Record<string, unknown>) => { state.reportRequests.push({ report: "worktime-task-details", request }); return reportFixture; },
           GetWorkspacePreferences: async () => state.preferences,
           ListProjectWorkItems: async () => projectWorkItems,
           ImportTimeAndBill: async (path: string) => {
