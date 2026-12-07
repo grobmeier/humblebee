@@ -69,7 +69,7 @@ export function ProjectDetail({
     <section className="project-detail-panel">
       <div className="project-detail-header">
         <div>
-          <h1>{labelWorkItemName(selectedProject.name, language)}</h1>
+          <h2>{labelWorkItemName(selectedProject.name, language)}</h2>
         </div>
         <ProjectActions
           canToggleHiddenTasks={canToggleHiddenTasks}

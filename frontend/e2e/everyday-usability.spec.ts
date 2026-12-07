@@ -109,6 +109,7 @@ test.describe("everyday usability", () => {
   test("shows backup success without switching the active database", async ({ page }) => {
     await installHumbleBeeMock(page);
     await page.goto("/");
+    await page.getByRole("link", { name: "Einstellungen" }).click();
     await page.getByRole("button", { name: "Datenbank wechseln" }).click();
     await page.getByRole("button", { name: "Datenbank sichern" }).click();
     await expect(page.getByText("/test/backups/humblebee-accounting-20260920.db", { exact: true })).toBeVisible();
@@ -123,7 +124,10 @@ test.describe("everyday usability", () => {
     await page.goto("/");
     expect((await mockState<{ newsRequests: number }>(page)).newsRequests).toBe(0);
 
-    await page.getByRole("button", { name: "Neuigkeiten von Time & Bill (verbindet mit timeandbill.de)" }).click();
+    await page.getByRole("link", { name: "Einstellungen" }).click();
+    await expect(page.getByRole("heading", { name: "Einstellungen" })).toBeVisible();
+    expect((await mockState<{ newsRequests: number }>(page)).newsRequests).toBe(0);
+    await page.getByRole("button", { name: "Neuigkeiten öffnen" }).click();
     await expect(page.getByRole("link", { name: "HumbleBee update" })).toBeVisible();
     expect((await mockState<{ newsRequests: number }>(page)).newsRequests).toBe(1);
   });

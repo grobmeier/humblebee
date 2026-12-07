@@ -70,7 +70,6 @@ export function ProjectsList({
         label: labelWorkItemName(project.name, language)
       }))}
       selectedId={selectedProjectId}
-      title={t.projectList}
       onSelect={(id) => onSelectProject(Number(id))}
     />
   );

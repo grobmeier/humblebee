@@ -14,16 +14,25 @@
  * limitations under the License.
  */
 
+import type { Language } from "./translations";
+
 type DashboardSummaryProps = {
   monthWorkTime: string;
   weekWorkTime: string;
+  language: Language;
 };
 
-export function DashboardSummary({ monthWorkTime, weekWorkTime }: DashboardSummaryProps) {
+const labels = {
+  de: { summary: "Zeitübersicht", week: "Arbeitszeit (Woche)", month: "Arbeitszeit (Monat)" },
+  en: { summary: "Time summary", week: "Work time (week)", month: "Work time (month)" }
+};
+
+export function DashboardSummary({ monthWorkTime, weekWorkTime, language }: DashboardSummaryProps) {
+  const t = labels[language];
   return (
-    <section className="summary-metrics" aria-label="Zeitübersicht">
-      <Metric label="Arbeitszeit (Woche)" value={weekWorkTime} />
-      <Metric label="Arbeitszeit (Monat)" value={monthWorkTime} />
+    <section className="summary-metrics" aria-label={t.summary}>
+      <Metric label={t.week} value={weekWorkTime} />
+      <Metric label={t.month} value={monthWorkTime} />
     </section>
   );
 }

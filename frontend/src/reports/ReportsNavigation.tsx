@@ -28,7 +28,6 @@ export function ReportsNavigation({ activeReport, t }: ReportsNavigationProps) {
       ariaLabel={t.reportList}
       items={reportDefinitions.map((report) => ({ href: `#reports/${report.slug}`, id: report.slug, label: t.titles[report.slug] }))}
       selectedId={activeReport}
-      title={t.reportList}
     />
   );
 }

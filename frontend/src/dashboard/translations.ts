@@ -74,13 +74,6 @@ export const translations = {
       wouldMap: "Bestehend",
       wouldSkip: "Überspringen"
     },
-    placeholders: {
-      reports: {
-        eyebrow: "Noch nicht fertig",
-        title: "Berichte",
-        body: "Zeitauswertungen und Exporte werden hier später verfügbar sein."
-      }
-    },
     projectsPage: {
       addProject: "Projekt +",
       addTask: "Aufgabe +",
@@ -230,13 +223,6 @@ export const translations = {
       wouldMap: "Existing",
       wouldSkip: "Skip"
     },
-    placeholders: {
-      reports: {
-        eyebrow: "Not ready yet",
-        title: "Reports",
-        body: "Time reports and exports will be available here later."
-      }
-    },
     projectsPage: {
       addProject: "Project +",
       addTask: "Task +",
@@ -385,13 +371,6 @@ export const translations = {
     wouldCreate: string;
     wouldMap: string;
     wouldSkip: string;
-  };
-  placeholders: {
-    reports: {
-      eyebrow: string;
-      title: string;
-      body: string;
-    };
   };
   projectsPage: {
     addProject: string;

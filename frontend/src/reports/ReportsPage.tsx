@@ -99,7 +99,7 @@ export function ReportsPage({ activeReport, language, workItems, workspaceKey }:
       <section className="report-detail-panel">
         <div className="project-detail-header">
           <div>
-            <h1>{t.titles[definition.slug]}</h1>
+            <h2>{t.titles[definition.slug]}</h2>
             {activeReport === "worktime-project-details" && selectedProject ? (
               <p className="report-subtitle">
                 {t.columns.project}: {labelWorkItemName(selectedProject.name, language)}
