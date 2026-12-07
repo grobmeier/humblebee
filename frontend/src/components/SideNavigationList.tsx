@@ -29,23 +29,20 @@ type SideNavigationListProps = {
   emptyText?: string;
   items: SideNavigationItem[];
   selectedId?: number | string;
-  title: string;
   onSelect?: (id: number | string) => void;
 };
 
-export function SideNavigationList({ action, ariaLabel, emptyText, items, selectedId, title, onSelect }: SideNavigationListProps) {
+export function SideNavigationList({ action, ariaLabel, emptyText, items, selectedId, onSelect }: SideNavigationListProps) {
   return (
     <aside className="side-navigation-panel" aria-label={ariaLabel}>
-      <div className="side-navigation-header">
-        <h2>{title}</h2>
-        {action}
-      </div>
+      {action ? <div className="side-navigation-header">{action}</div> : null}
 
       {items.length ? (
         <div className="side-navigation-list">
           {items.map((item) =>
             item.href ? (
-              <a className={`side-navigation-item ${item.className ?? ""} ${item.id === selectedId ? "selected" : ""}`} href={item.href} key={item.id}>
+              <a className={`side-navigation-item ${item.className ?? ""} ${item.id === selectedId ? "selected" : ""}`} href={item.href}
+                aria-current={item.id === selectedId ? "page" : undefined} key={item.id}>
                 {item.label}
               </a>
             ) : (
@@ -53,6 +50,7 @@ export function SideNavigationList({ action, ariaLabel, emptyText, items, select
                 className={`side-navigation-item ${item.className ?? ""} ${item.id === selectedId ? "selected" : ""}`}
                 key={item.id}
                 type="button"
+                aria-pressed={item.id === selectedId}
                 onClick={() => onSelect?.(item.id)}
               >
                 {item.label}

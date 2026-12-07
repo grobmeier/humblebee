@@ -9,10 +9,19 @@ test("keeps the sidebar on every destination and preserves report history", asyn
   const reports = nav.getByRole("link", { name: "Berichte" });
   const projects = nav.getByRole("link", { name: "Projekte" });
   await expect(reports).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("heading", { name: "Berichte", exact: true })).toHaveCount(1);
+  const reportList = page.getByRole("complementary", { name: "Berichte" });
+  const selectedReport = reportList.getByRole("link", { name: "Projektdetails", exact: true });
+  await expect(selectedReport).toHaveAttribute("aria-current", "page");
+  expect(await reportList.getByRole("link").evaluateAll((links) =>
+    links.slice(1).every((link, index) => link.getBoundingClientRect().top === links[index].getBoundingClientRect().bottom)
+  )).toBe(true);
   await expect(page.getByRole("button", { name: "Excel exportieren" })).toBeVisible();
   await projects.click();
   await expect(projects).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("heading", { name: "Projekte", exact: true })).toHaveCount(1);
   await expect(page.getByRole("heading", { name: "Projekte", exact: true, level: 1 })).toBeFocused();
+  await expect(page.getByRole("heading", { name: "Projekte", exact: true, level: 1 })).toHaveCSS("outline-style", "none");
   await page.goBack();
   await expect(page).toHaveURL(/#reports\/worktime-project-details$/);
   await expect(reports).toHaveAttribute("aria-current", "page");

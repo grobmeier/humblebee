@@ -8,9 +8,15 @@ test("captures the workspace screen tour", async ({ page }, testInfo) => {
   await page.clock.setFixedTime(new Date(2026, 8, 20, 10));
   await installHumbleBeeMock(page, { populatedReports: true });
 
-  const capture = (name: string) => page.screenshot({
-    path: testInfo.outputPath(`${name}.png`), animations: "disabled", fullPage: true
-  });
+  async function capture(name: string) {
+    // Show the resting state. Keyboard focus is checked in workspace-shell.spec.ts.
+    await page.locator("#workspace-heading:focus").evaluateAll((headings) => {
+      for (const heading of headings) if (heading instanceof HTMLElement) heading.blur();
+    });
+    await page.screenshot({
+      path: testInfo.outputPath(`${name}.png`), animations: "disabled", fullPage: true
+    });
+  }
   for (const [view, heading] of [["dashboard", "Arbeitsplatz"], ["projects", "Projekte"], ["settings", "Einstellungen"]]) {
     await page.goto(`/#${view}`);
     await expect(page.getByRole("heading", { name: heading, exact: true, level: 1 })).toBeVisible();

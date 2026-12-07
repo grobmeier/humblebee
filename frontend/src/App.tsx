@@ -973,16 +973,6 @@ function pageFromHash(hash: string): AppPage {
   return "dashboard";
 }
 
-function PlaceholderPage({ page, text }: { page: "reports"; text: { eyebrow: string; title: string; body: string } }) {
-  return (
-    <section className="placeholder-page" id={page} aria-labelledby={`${page}-title`}>
-      <p className="eyebrow">{text.eyebrow}</p>
-      <h1 id={`${page}-title`}>{text.title}</h1>
-      <p>{text.body}</p>
-    </section>
-  );
-}
-
 function formatTimeEntryError(error: unknown): string {
   const message = String(error);
   if (message.includes("overlaps")) {
