@@ -255,23 +255,61 @@ code {
 }
 
 .app-shell {
+  display: grid;
+  grid-template-columns: 196px minmax(0, 1fr);
   min-height: 100vh;
   background: #fff;
+  --workspace-accent: #075b91;
+  --workspace-line: #dce3e8;
+  --workspace-surface: #f5f7f9;
 }
 
-.topbar {
+.workspace-sidebar {
   position: sticky;
   top: 0;
   z-index: 20;
   display: flex;
+  flex-direction: column;
+  align-self: start;
+  height: 100vh;
+  overflow: auto;
+  padding: 18px 12px;
+  border-right: 1px solid var(--workspace-line);
+  background: var(--workspace-surface);
+}
+
+.workspace-brand {
+  display: flex;
   align-items: center;
-  gap: 14px;
-  min-height: 58px;
-  padding: 0 24px;
-  border-bottom: 1px solid #d8d8d8;
-  background: #fafafa;
-  color: #444;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+  gap: 9px;
+  padding: 0 5px 22px;
+}
+
+.workspace-sidebar-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.workspace-menu {
+  display: none;
+}
+
+.workspace-skip {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 40;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: white;
+  color: var(--workspace-accent);
+  transform: translateY(calc(-100% - 12px));
+}
+
+.workspace-skip:focus {
+  transform: none;
 }
 
 .brand-mark {
@@ -291,41 +329,123 @@ code {
   height: 29px;
 }
 
-.primary-nav {
+.workspace-nav {
   display: flex;
   flex: 1;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.workspace-destinations {
+  display: grid;
+  gap: 4px;
+}
+
+.workspace-nav a,
+.workspace-menu {
   align-items: center;
-  gap: 18px;
-  min-width: 0;
-}
-
-.primary-nav a,
-.user-meta a {
-  color: #777;
-  font-size: 14px;
+  gap: 9px;
+  min-height: 40px;
+  padding: 7px 9px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #344453;
+  font-size: 13px;
+  text-align: left;
   text-decoration: none;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
-.primary-nav a.selected {
-  color: #222;
+.workspace-nav a {
+  display: flex;
+}
+
+.workspace-nav a:hover,
+.workspace-menu:hover {
+  background: #e8edf2;
+}
+
+.workspace-nav a[aria-current="page"] {
+  background: #e1edf8;
+  color: var(--workspace-accent);
   font-weight: 700;
 }
 
-.user-meta {
+.workspace-nav svg,
+.workspace-menu svg,
+.workspace-settings-actions svg {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+
+.workspace-utilities {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--workspace-line);
+}
+
+.workspace-settings {
+  max-width: 720px;
+  border-top: 1px solid var(--workspace-line);
+}
+
+.workspace-settings-section {
   display: flex;
-  align-items: center;
-  gap: 13px;
-  color: #666;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px 24px;
+  flex-wrap: wrap;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--workspace-line);
+}
+
+.workspace-settings-section h2 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.workspace-settings-section p {
+  margin: 4px 0 0;
+  color: #4d5c6a;
   font-size: 13px;
 }
 
-.active-database-name {
-  max-width: 160px;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.workspace-settings-section code {
+  display: block;
+}
+
+.workspace-database-file {
+  display: block;
+  margin-top: 4px;
+  overflow-wrap: anywhere;
+}
+
+.workspace-settings-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.workspace-settings-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 5px 10px;
+  border: 1px solid var(--workspace-line);
+  border-radius: 6px;
+  background: #fff;
+  color: #344453;
+  text-align: left;
+}
+
+.workspace-settings-actions button:hover {
+  background: var(--workspace-surface);
 }
 
 .recent-notes { margin-top: 8px; }
@@ -347,6 +467,7 @@ code {
 .language-switch button {
   min-width: 36px;
   min-height: 28px;
+  padding: 4px 9px;
   border: 0;
   border-right: 1px solid #c6c6c6;
   background: #fff;
@@ -359,15 +480,28 @@ code {
   border-right: 0;
 }
 
-.language-switch button.active {
-  background: #0a85c5;
+.language-switch button[aria-pressed="true"] {
+  background: var(--workspace-accent);
   color: #fff;
 }
 
 .content {
   width: min(1260px, 100%);
   margin: 0 auto;
-  padding: 30px 34px 46px;
+  padding: 24px clamp(16px, 3vw, 36px) 40px;
+  min-width: 0;
+}
+
+.workspace-heading {
+  margin: 0 0 20px;
+  color: #24313d;
+  font-size: 26px;
+  line-height: 1.25;
+}
+
+.app-shell :focus-visible {
+  outline: 2px solid var(--workspace-accent);
+  outline-offset: 2px;
 }
 
 .placeholder-page {
@@ -427,7 +561,7 @@ code {
 }
 
 .side-navigation-header h2,
-.project-detail-header h1 {
+.project-detail-header h2 {
   margin: 0;
   color: #333;
   font-weight: 500;
@@ -444,7 +578,7 @@ code {
   gap: 8px;
 }
 
-.project-detail-header h1 {
+.project-detail-header h2 {
   font-size: 28px;
 }
 
@@ -1443,29 +1577,36 @@ code {
 }
 
 @media (max-width: 860px) {
-  .topbar {
-    align-items: stretch;
-    flex-wrap: wrap;
-    padding: 10px 16px 0;
+  .app-shell {
+    display: block;
   }
 
-  .primary-nav {
-    order: 3;
-    flex-basis: 100%;
-    overflow-x: auto;
+  .workspace-sidebar {
+    position: static;
+    height: auto;
+    overflow: visible;
+    padding: 10px 16px;
+    border-right: 0;
+    border-bottom: 1px solid var(--workspace-line);
   }
 
-  .primary-nav a {
-    min-height: 42px;
+  .workspace-brand {
+    padding: 0;
   }
 
-  .user-meta {
+  .workspace-menu {
+    display: inline-flex;
     margin-left: auto;
-    gap: 8px;
-    max-width: calc(100% - 49px);
   }
 
-  .active-database-name { max-width: 90px; }
+  .workspace-sidebar-body {
+    gap: 12px;
+    margin-top: 12px;
+  }
+
+  .workspace-sidebar-body[data-open="false"] {
+    display: none;
+  }
 
   .content {
     padding: 22px 16px 32px;
@@ -1495,11 +1636,14 @@ code {
 
 @media print {
   .hide-print,
-  .topbar,
   .side-navigation-panel,
   .report-filter-panel,
   .report-export-path {
     display: none !important;
+  }
+
+  .app-shell {
+    display: block;
   }
 
   .content {

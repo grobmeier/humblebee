@@ -99,6 +99,7 @@ test.describe("core workflows", () => {
     await installHumbleBeeMock(page);
     await page.goto("/");
 
+    await page.getByRole("link", { name: "Einstellungen" }).click();
     await page.getByRole("button", { name: "Time & Bill importieren" }).click();
     const modal = page.locator(".modal-form");
     await modal.getByRole("button", { name: "Datei wählen" }).click();
@@ -118,6 +119,7 @@ test.describe("core workflows", () => {
     await installHumbleBeeMock(page);
     await page.goto("/");
 
+    await page.getByRole("link", { name: "Einstellungen" }).click();
     await page.getByRole("button", { name: "Datenbank wechseln" }).click();
     await page.getByRole("button", { name: "Andere Datenbank öffnen" }).click();
     await expect(page.getByText("client-work.db", { exact: true })).toBeVisible();
@@ -130,8 +132,9 @@ test.describe("core workflows", () => {
     await installHumbleBeeMock(page);
     await page.goto("/");
 
-    await page.getByRole("button", { name: "EN", exact: true }).click();
-    await expect(page.getByRole("link", { name: "Dashboard" })).toBeVisible();
+    await page.getByRole("link", { name: "Einstellungen" }).click();
+    await page.getByRole("button", { name: "Englisch", exact: true }).click();
+    await page.getByRole("link", { name: "Dashboard" }).click();
     await expect(page.getByRole("button", { name: "Add time" })).toBeVisible();
     await page.getByRole("button", { name: "Add time" }).click();
     await expect(page.getByRole("heading", { name: "Record time entry" })).toBeVisible();

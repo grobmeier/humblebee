@@ -61,8 +61,8 @@ import { formatInputDate, formatTime } from "./dashboard/dateFormat";
 import { TimeEntryModal } from "./dashboard/TimeEntryModal";
 import type { TimeEntryFormState } from "./dashboard/timeEntryTypes";
 import { type Language, translations } from "./dashboard/translations";
-import { HumbleBeeLogo } from "./components/HumbleBeeLogo";
-import { DatabaseSwitchIcon, ImportIcon } from "./components/AppIcons";
+import { WorkspaceShell, type AppPage } from "./components/WorkspaceShell";
+import { WorkspaceSettings } from "./components/WorkspaceSettings";
 import { DatabaseSwitchModal } from "./database/DatabaseSwitchModal";
 import { TimeAndBillImportModal } from "./importing/TimeAndBillImportModal";
 import { ProjectsPage } from "./projects/ProjectsPage";
@@ -70,8 +70,6 @@ import { ReportsPage } from "./reports/ReportsPage";
 import { reportSlugFromHash } from "./reports/reportUtils";
 import type { ReportSlug } from "./reports/reportTypes";
 import { NewsModal } from "./news/NewsModal";
-import { Newspaper } from "lucide-react";
-import { newsCopy } from "./news/copy";
 
 type Dashboard = {
   initialized: boolean;
@@ -103,7 +101,6 @@ type DashboardSummaryTotals = {
   weekSeconds: number;
 };
 
-type AppPage = "dashboard" | "reports" | "projects";
 
 const localProfileEmail = "local@humblebee.local";
 
@@ -837,43 +834,8 @@ export default function App() {
   }
 
   return (
-    <main className="app-shell">
-      <header className="topbar">
-        <div className="brand-mark" aria-hidden="true">
-          <HumbleBeeLogo />
-        </div>
-        <nav className="primary-nav" aria-label="Primary">
-          <a className={activePage === "dashboard" ? "selected" : ""} href="#dashboard">{t.nav.dashboard}</a>
-          <a className={activePage === "reports" ? "selected" : ""} href="#reports">{t.nav.reports}</a>
-          <a className={activePage === "projects" ? "selected" : ""} href="#projects">{t.nav.projects}</a>
-        </nav>
-        <div className="user-meta">
-          <button className="icon-button" type="button" onClick={() => setIsNewsOpen(true)}
-            aria-label={newsCopy[language].actionLabel}
-            title={newsCopy[language].actionLabel}>
-            <Newspaper aria-hidden="true" size={20} />
-          </button>
-          <button className="icon-button" type="button" onClick={openImportModal} aria-label={t.importPage.importButton} title={t.importPage.importButton}>
-            <ImportIcon />
-          </button>
-          <button className="icon-button" type="button" onClick={() => void openDatabaseModal()} aria-label={t.databasePage.switchButton} title={t.databasePage.switchButton}>
-            <DatabaseSwitchIcon />
-          </button>
-          <span className="active-database-name" title={dashboard.dbPath} aria-label={dashboard.dbPath}>
-            {dashboard.dbPath.split(/[\\/]/).pop()}
-          </span>
-          <div className="language-switch" aria-label="Language">
-            <button className={language === "de" ? "active" : ""} type="button" onClick={() => setLanguage("de")}>
-              DE
-            </button>
-            <button className={language === "en" ? "active" : ""} type="button" onClick={() => setLanguage("en")}>
-              EN
-            </button>
-          </div>
-        </div>
-      </header>
-
-      <div className="content">
+    <>
+      <WorkspaceShell activePage={activePage} language={language}>
         {activePage === "dashboard" ? (
           <section className="dashboard-page" id="dashboard">
             <div className="dashboard-grid">
@@ -938,7 +900,12 @@ export default function App() {
           />
         ) : null}
         {activePage === "reports" ? <ReportsPage key={workspacePreferences?.workspaceKey ?? dashboard.dbPath} workspaceKey={workspacePreferences?.workspaceKey ?? ""} activeReport={activeReport} language={language} workItems={projectWorkItems} /> : null}
-      </div>
+        {activePage === "settings" ? (
+          <WorkspaceSettings databasePath={dashboard.dbPath} language={language}
+            onDatabase={() => void openDatabaseModal()} onImport={openImportModal}
+            onLanguage={setLanguage} onNews={() => setIsNewsOpen(true)} />
+        ) : null}
+      </WorkspaceShell>
       {isTimeEntryModalOpen ? (
         <TimeEntryModal
           databasePath={dashboard.dbPath}
@@ -989,11 +956,14 @@ export default function App() {
         />
       ) : null}
       {isNewsOpen ? <NewsModal language={language} onClose={() => setIsNewsOpen(false)} /> : null}
-    </main>
+    </>
   );
 }
 
 function pageFromHash(hash: string): AppPage {
+  if (hash === "#settings") {
+    return "settings";
+  }
   if (hash === "#reports" || hash.startsWith("#reports/")) {
     return "reports";
   }
