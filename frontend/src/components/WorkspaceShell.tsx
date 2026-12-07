@@ -15,7 +15,7 @@
  */
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ChartNoAxesColumn, Clock, Folder, Menu, Settings } from "lucide-react";
+import { ChartNoAxesColumn, ChevronsLeft, ChevronsRight, Clock, Folder, Menu, Settings } from "lucide-react";
 import { type Language, translations } from "../dashboard/translations";
 import { HumbleBeeLogo } from "./HumbleBeeLogo";
 
@@ -34,17 +34,26 @@ type Props = {
 };
 
 const copy = {
-  de: { navigation: "Hauptnavigation", menu: "Menü", skip: "Zum Inhalt", settings: "Einstellungen" },
-  en: { navigation: "Primary navigation", menu: "Menu", skip: "Skip to content", settings: "Settings" }
+  de: {
+    navigation: "Hauptnavigation", menu: "Menü", skip: "Zum Inhalt", settings: "Einstellungen",
+    collapse: "Seitenleiste einklappen", expand: "Seitenleiste ausklappen"
+  },
+  en: {
+    navigation: "Primary navigation", menu: "Menu", skip: "Skip to content", settings: "Settings",
+    collapse: "Collapse sidebar", expand: "Expand sidebar"
+  }
 };
 
 export function WorkspaceShell({ activePage, children, language }: Props) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const previousPage = useRef(activePage);
   const t = translations[language];
   const labels = copy[language];
+  const toggleLabel = sidebarCollapsed ? labels.expand : labels.collapse;
+  const ToggleIcon = sidebarCollapsed ? ChevronsRight : ChevronsLeft;
 
   useEffect(() => {
     if (previousPage.current !== activePage) {
@@ -57,18 +66,20 @@ export function WorkspaceShell({ activePage, children, language }: Props) {
   function destinationLink(page: AppPage, label: string, Icon: typeof Settings) {
     return (
       <a key={page} href={`#${page}`} aria-current={page === activePage ? "page" : undefined}
+        aria-label={label} title={sidebarCollapsed ? label : undefined}
         onClick={(event) => {
           if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
           setMenuOpen(false);
           if (page === activePage) heading.current?.focus();
         }}>
-        <Icon size={18} aria-hidden="true" /> {label}
+        <Icon size={18} aria-hidden="true" />
+        <span className="workspace-nav-label">{label}</span>
       </a>
     );
   }
 
   return (
-    <div className="app-shell">
+    <div className="app-shell" data-sidebar-collapsed={sidebarCollapsed}>
       <a className="workspace-skip hide-print" href="#workspace-heading" onClick={(event) => {
         event.preventDefault();
         heading.current?.focus();
@@ -81,7 +92,12 @@ export function WorkspaceShell({ activePage, children, language }: Props) {
       }}>
         <div className="workspace-brand">
           <span className="brand-mark" aria-hidden="true"><HumbleBeeLogo /></span>
-          <strong>HumbleBee</strong>
+          <strong className="workspace-brand-name">HumbleBee</strong>
+          <button className="workspace-sidebar-toggle" type="button" aria-label={toggleLabel} title={toggleLabel}
+            aria-expanded={!sidebarCollapsed} aria-controls="workspace-sidebar-body"
+            onClick={() => setSidebarCollapsed((collapsed) => !collapsed)}>
+            <ToggleIcon size={18} aria-hidden="true" />
+          </button>
           <button className="workspace-menu" type="button" ref={menuButton}
             aria-expanded={menuOpen} aria-controls="workspace-sidebar-body"
             onClick={() => setMenuOpen((open) => !open)}>

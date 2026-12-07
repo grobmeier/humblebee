@@ -43,6 +43,43 @@ test("keeps the sidebar on every destination and preserves report history", asyn
   await expect(page.locator(".report-detail-panel .project-detail-header")).toBeVisible();
 });
 
+test("collapses desktop navigation without losing link names or narrow menu labels", async ({ page }, testInfo) => {
+  await installHumbleBeeMock(page);
+  await page.goto("/");
+
+  const nav = page.getByRole("navigation", { name: "Hauptnavigation" });
+  const sidebar = page.locator(".workspace-sidebar");
+  const projects = nav.getByRole("link", { name: "Projekte" });
+  const collapse = page.getByRole("button", { name: "Seitenleiste einklappen" });
+  await expect(sidebar).toHaveCSS("width", "196px");
+  await collapse.focus();
+  await page.keyboard.press("Enter");
+
+  const expand = page.getByRole("button", { name: "Seitenleiste ausklappen" });
+  await expect(expand).toBeFocused();
+  await expect(expand).toHaveAttribute("aria-expanded", "false");
+  await expect(sidebar).toHaveCSS("width", "64px");
+  await expect(projects.locator("span")).toBeHidden();
+  await expect(projects).toHaveAttribute("title", "Projekte");
+  await page.getByRole("heading", { name: "Arbeitsplatz" }).click();
+  await page.screenshot({ path: testInfo.outputPath("collapsed-sidebar.png") });
+
+  await projects.click();
+  await expect(projects).toHaveAttribute("aria-current", "page");
+  await expect(sidebar).toHaveCSS("width", "64px");
+  await page.setViewportSize({ width: 360, height: 720 });
+  await expect(expand).toBeHidden();
+  await page.getByRole("button", { name: "Menü" }).click();
+  await expect(projects.locator("span")).toBeVisible();
+
+  await page.setViewportSize({ width: 1100, height: 720 });
+  await expect(sidebar).toHaveCSS("width", "64px");
+  await expand.click();
+  await expect(collapse).toHaveAttribute("aria-expanded", "true");
+  await expect(projects.locator("span")).toBeVisible();
+  await expect(sidebar).toHaveCSS("width", "196px");
+});
+
 test("keeps narrow navigation keyboard-accessible and puts the running timer before the entries", async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 360, height: 720 });
   await page.clock.setFixedTime(new Date(2026, 8, 20, 10));

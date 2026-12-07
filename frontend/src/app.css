@@ -293,6 +293,55 @@ code {
   display: none;
 }
 
+.workspace-sidebar-toggle {
+  display: grid;
+  flex: 0 0 28px;
+  width: 28px;
+  height: 32px;
+  margin-left: auto;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #344453;
+}
+
+.workspace-sidebar-toggle:hover {
+  background: #e8edf2;
+}
+
+@media (min-width: 861px) {
+  .app-shell[data-sidebar-collapsed="true"] {
+    grid-template-columns: 64px minmax(0, 1fr);
+  }
+
+  [data-sidebar-collapsed="true"] .workspace-sidebar {
+    padding-inline: 8px;
+  }
+
+  [data-sidebar-collapsed="true"] .workspace-brand {
+    flex-direction: column;
+    gap: 5px;
+    padding-inline: 0;
+    padding-bottom: 12px;
+  }
+
+  [data-sidebar-collapsed="true"] .workspace-brand-name,
+  [data-sidebar-collapsed="true"] .workspace-nav-label {
+    display: none;
+  }
+
+  [data-sidebar-collapsed="true"] .workspace-sidebar-toggle {
+    flex: none;
+    width: 40px;
+    margin-left: 0;
+  }
+
+  [data-sidebar-collapsed="true"] .workspace-nav a {
+    justify-content: center;
+  }
+}
+
 .workspace-skip {
   position: fixed;
   top: 8px;
@@ -1581,6 +1630,10 @@ code {
   .workspace-menu {
     display: inline-flex;
     margin-left: auto;
+  }
+
+  .workspace-sidebar-toggle {
+    display: none;
   }
 
   .workspace-sidebar-body {
