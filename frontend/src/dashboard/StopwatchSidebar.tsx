@@ -78,8 +78,55 @@ export function StopwatchSidebar({
   const selectedValue = selectedWorkItemAvailable ? selectedWorkItemId : 0;
   const groupedWorkItems = groupWorkItemsForStopwatch(availableWorkItems, workItems, language);
 
+  function renderStopwatch(stopwatch: Stopwatch) {
+    const display = displayWorkItem(stopwatch.workItemId ?? 0, workItems, language);
+    const projectName = display.projectName === "Default" && stopwatch.workItemName ? stopwatch.workItemName : display.projectName;
+    return (
+      <div
+        className={`timer-card ${stopwatch.running ? "active" : "book"} ${stopwatch.conflicting ? "conflict" : ""}`}
+        key={stopwatch.id}
+        style={{ borderLeftColor: stopwatch.conflicting ? "#d77" : "#5bb75b" }}
+      >
+        <div className="timer-card-dismiss-row">
+          <button className="discard-button" type="button" onClick={() => onDiscardStopwatch(stopwatch.id)} aria-label={t.discardRunning} title={t.discardRunning}>
+            ×
+          </button>
+        </div>
+        <div className="timer-card-main">
+          <div>
+            <strong>{projectName}</strong>
+            {display.taskName ? <span>{display.taskName}</span> : null}
+            {!stopwatch.running ? <span>{formatDisplayDate(stopwatch.startDate, language)}</span> : null}
+          </div>
+        </div>
+        <div className="timer-card-times">
+          <span>{stopwatch.startTime}</span>
+          {!stopwatch.running ? <span>{stopwatch.endTime}</span> : null}
+          <span>{formatStopwatchDuration(stopwatch, nowTimestamp)}</span>
+        </div>
+        <div className="timer-card-actions">
+          {stopwatch.conflicting ? (
+            <button className="book-button" type="button" onClick={() => onBookStopwatch(stopwatch)}>
+              {t.book}
+            </button>
+          ) : null}
+          {stopwatch.running ? (
+            <button className="stop-button" type="button" onClick={onStop} aria-label={t.stopStopwatch} title={t.stopStopwatch}>
+              {t.stopStopwatch}
+            </button>
+          ) : (
+            <button className="play-button" type="button" onClick={() => onStart(stopwatch.workItemId ?? 0)} aria-label={t.start}>
+              {t.start}
+            </button>
+          )}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <aside className="stopwatch-panel">
+      {stopwatches.filter((stopwatch) => stopwatch.running).map(renderStopwatch)}
       <div className="stopwatch-create">
         <h2>{t.createStopwatch}</h2>
         <select value={selectedValue} onChange={(event) => onSelectWorkItem(Number(event.target.value))} aria-label={t.selectWorkItem}>
@@ -106,51 +153,7 @@ export function StopwatchSidebar({
         </div>
       </div>
 
-      {stopwatches.map((stopwatch) => {
-        const display = displayWorkItem(stopwatch.workItemId ?? 0, workItems, language);
-        const projectName = display.projectName === "Default" && stopwatch.workItemName ? stopwatch.workItemName : display.projectName;
-        return (
-          <div
-            className={`timer-card ${stopwatch.running ? "active" : "book"} ${stopwatch.conflicting ? "conflict" : ""}`}
-            key={stopwatch.id}
-            style={{ borderLeftColor: stopwatch.conflicting ? "#d77" : "#5bb75b" }}
-          >
-            <div className="timer-card-dismiss-row">
-              <button className="discard-button" type="button" onClick={() => onDiscardStopwatch(stopwatch.id)} aria-label={t.discardRunning} title={t.discardRunning}>
-                ×
-              </button>
-            </div>
-            <div className="timer-card-main">
-              <div>
-                <strong>{projectName}</strong>
-                {display.taskName ? <span>{display.taskName}</span> : null}
-                {!stopwatch.running ? <span>{formatDisplayDate(stopwatch.startDate, language)}</span> : null}
-              </div>
-            </div>
-            <div className="timer-card-times">
-              <span>{stopwatch.startTime}</span>
-              {!stopwatch.running ? <span>{stopwatch.endTime}</span> : null}
-              <span>{formatStopwatchDuration(stopwatch, nowTimestamp)}</span>
-            </div>
-            <div className="timer-card-actions">
-              {stopwatch.conflicting ? (
-                <button className="book-button" type="button" onClick={() => onBookStopwatch(stopwatch)}>
-                  {t.book}
-                </button>
-              ) : null}
-              {stopwatch.running ? (
-                <button className="stop-button" type="button" onClick={onStop} aria-label={t.stopStopwatch} title={t.stopStopwatch}>
-                  {t.stopStopwatch}
-                </button>
-              ) : (
-                <button className="play-button" type="button" onClick={() => onStart(stopwatch.workItemId ?? 0)} aria-label={t.start}>
-                  {t.start}
-                </button>
-              )}
-            </div>
-          </div>
-        );
-      })}
+      {stopwatches.filter((stopwatch) => !stopwatch.running).map(renderStopwatch)}
     </aside>
   );
 }

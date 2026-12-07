@@ -2,11 +2,12 @@ import type { Page } from "@playwright/test";
 
 export type MockOptions = {
   archivedEntrySource?: boolean;
+  emptyDay?: boolean;
   reportPreferences?: Record<string, unknown> | null;
 };
 
 export async function installHumbleBeeMock(page: Page, options: MockOptions = {}) {
-  await page.addInitScript(({ archivedEntrySource, reportPreferences }) => {
+  await page.addInitScript(({ archivedEntrySource, emptyDay, reportPreferences }) => {
     let databasePath = "/test/humblebee-accounting.db";
     const workItems = [
       { id: 1, name: "Accounting", parentId: null, depth: 0, status: "ACTIVE" },
@@ -54,13 +55,14 @@ export async function installHumbleBeeMock(page: Page, options: MockOptions = {}
 
     const emptyReport = { rows: [], empty: true, totalDuration: "00:00" };
     const stopwatches: Record<string, unknown>[] = [];
+    const bookedSeconds = emptyDay ? 0 : 3600;
     const timeDay = (date: string) => ({
       date,
-      entries: [entry],
-      totalSeconds: 3600,
-      projectSeconds: 3600,
+      entries: emptyDay ? [] : [entry],
+      totalSeconds: bookedSeconds,
+      projectSeconds: bookedSeconds,
       absenceSeconds: 0,
-      workSeconds: 3600,
+      workSeconds: bookedSeconds,
       breakSeconds: 0
     });
     window.go = {

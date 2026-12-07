@@ -793,13 +793,19 @@ code {
 .dashboard-grid {
   display: grid;
   align-items: start;
-  gap: 46px;
-  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 18px 24px;
+  grid-template-columns: minmax(0, 1fr) minmax(225px, 28%);
+  grid-template-areas: "calendar stopwatch" "entries stopwatch";
+  grid-template-rows: auto 1fr;
 }
 
-.main-panel {
-  display: grid;
-  gap: 12px;
+.dashboard-calendar {
+  grid-area: calendar;
+  min-width: 0;
+}
+
+.dashboard-entries {
+  grid-area: entries;
   min-width: 0;
 }
 
@@ -807,16 +813,30 @@ code {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  margin-top: 2px;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 10px;
 }
 
 .calendar-headline h2 {
   margin: 0;
   color: #333;
-  font-size: 22px;
-  font-weight: 400;
+  font-size: 18px;
+  font-weight: 600;
   letter-spacing: 0;
+}
+
+.calendar-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.calendar-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
 }
 
 .calendar-navigation {
@@ -837,6 +857,9 @@ code {
 }
 
 .calendar-navigation .secondary-button {
+  border-color: var(--workspace-line);
+  background: #fff;
+  box-shadow: none;
   min-width: 34px;
   padding: 4px 9px;
   font-size: 17px;
@@ -856,36 +879,38 @@ code {
 
 .week-day {
   display: grid;
-  min-height: 102px;
+  min-height: 65px;
   place-items: center;
   gap: 4px;
-  padding: 18px 6px 15px;
-  border: 1px solid #ddd;
-  border-radius: 10px;
-  background: linear-gradient(#0388cc, #80d3ff);
-  color: #fff;
+  padding: 7px 2px;
+  border: 1px solid var(--workspace-line);
+  border-radius: 6px;
+  background: var(--workspace-surface);
+  color: #283a49;
   text-align: center;
 }
 
 .week-day span,
 .week-day small {
   display: block;
-  color: #fff;
+  color: inherit;
 }
 
 .week-day span {
-  font-size: 31px;
+  font-size: 20px;
   font-weight: 700;
   line-height: 1;
 }
 
 .week-day small {
-  font-size: 16px;
+  font-size: 12px;
   font-weight: 700;
 }
 
 .week-day.selected {
-  background: linear-gradient(#00679e, #0098d8);
+  border-color: #87b4d5;
+  background: #e1edf8;
+  color: var(--workspace-accent);
 }
 
 .stopwatch-create select {
@@ -908,19 +933,20 @@ code {
   font-weight: 700;
 }
 
-.calendar-footer {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  margin-top: 1px;
+.dashboard-page .primary-button {
+  border-color: var(--workspace-accent);
+  background: var(--workspace-accent);
 }
 
 .summary-metrics {
   display: flex;
+  flex-wrap: wrap;
   align-items: stretch;
   justify-content: flex-start;
-  gap: 32px;
-  margin: 22px 0 16px;
+  gap: 8px 24px;
+  margin: 0;
+  padding: 8px 0 12px;
+  border-bottom: 1px solid var(--workspace-line);
 }
 
 .summary-metric {
@@ -932,7 +958,7 @@ code {
 .summary-metric span,
 .summary-metric small {
   display: block;
-  color: #aaa;
+  color: #4d5c6a;
   font-size: 13px;
   line-height: 1.35;
 }
@@ -941,8 +967,9 @@ code {
   display: block;
   margin: 2px 0 0;
   color: #333;
-  font-size: 22px;
-  font-weight: 300;
+  font-size: 18px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
   line-height: 1.2;
 }
 
@@ -964,8 +991,8 @@ code {
   padding-bottom: 4px;
   border-bottom: 1px solid #ccc;
   color: #333;
-  font-size: 31px;
-  font-weight: 300;
+  font-size: 20px;
+  font-weight: 600;
   letter-spacing: 0;
 }
 
@@ -974,12 +1001,12 @@ code {
   align-items: center;
   min-height: 86px;
   margin-top: 12px;
-  padding: 0 58px;
+  padding: 12px 16px;
   border: 1px solid #ddd;
   background: #f7f7f7;
   color: #333;
-  font-size: 29px;
-  font-weight: 300;
+  font-size: 15px;
+  font-weight: 400;
 }
 
 .entries-list {
@@ -1003,8 +1030,8 @@ code {
 
 .entry-row {
   display: grid;
-  grid-template-columns: 130px minmax(0, 1fr) 86px;
-  gap: 18px;
+  grid-template-columns: minmax(95px, 24%) minmax(0, 1fr) auto;
+  gap: 12px;
   align-items: center;
   min-height: 54px;
   padding: 12px 0;
@@ -1092,9 +1119,11 @@ code {
 }
 
 .stopwatch-panel {
+  grid-area: stopwatch;
   display: grid;
   align-content: start;
   gap: 14px;
+  min-width: 0;
 }
 
 .stopwatch-create h2 {
@@ -1119,7 +1148,8 @@ code {
   min-height: 84px;
   padding: 8px 12px 10px 13px;
   border: 1px solid #ddd;
-  border-left: 10px solid #58a85a;
+  border-left: 4px solid #58a85a;
+  border-radius: 6px;
   background: #fff;
 }
 
@@ -1629,8 +1659,9 @@ code {
     justify-content: flex-start;
   }
 
-  .week-calendar {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .dashboard-grid {
+    grid-template-areas: "calendar" "stopwatch" "entries";
+    grid-template-rows: auto;
   }
 }
 

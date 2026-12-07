@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 
+import { Plus } from "lucide-react";
 import {
   addDays,
   buildWeekDays,
@@ -60,21 +61,26 @@ export function DashboardCalendar({
     <section className="dashboard-calendar">
       <div className="calendar-headline">
         <h2>{formatCalendarHeadline(selectedDate, language)}</h2>
-        <div className="calendar-navigation" aria-label={t.navigation}>
-          <button className="secondary-button" type="button" aria-label={t.previousWeek} onClick={() => onSelectDate(addDays(selectedDate, -7))}>
-            «
-          </button>
-          <button className="secondary-button" type="button" aria-label={t.previousDay} onClick={() => onSelectDate(addDays(selectedDate, -1))}>
-            ‹
-          </button>
-          <button className="secondary-button today-button" type="button" onClick={() => onSelectDate(new Date())}>
-            {t.today}
-          </button>
-          <button className="secondary-button" type="button" aria-label={t.nextDay} onClick={() => onSelectDate(addDays(selectedDate, 1))}>
-            ›
-          </button>
-          <button className="secondary-button" type="button" aria-label={t.nextWeek} onClick={() => onSelectDate(addDays(selectedDate, 7))}>
-            »
+        <div className="calendar-actions">
+          <div className="calendar-navigation" role="group" aria-label={t.navigation}>
+            <button className="secondary-button" type="button" aria-label={t.previousWeek} onClick={() => onSelectDate(addDays(selectedDate, -7))}>
+              «
+            </button>
+            <button className="secondary-button" type="button" aria-label={t.previousDay} onClick={() => onSelectDate(addDays(selectedDate, -1))}>
+              ‹
+            </button>
+            <button className="secondary-button today-button" type="button" onClick={() => onSelectDate(new Date())}>
+              {t.today}
+            </button>
+            <button className="secondary-button" type="button" aria-label={t.nextDay} onClick={() => onSelectDate(addDays(selectedDate, 1))}>
+              ›
+            </button>
+            <button className="secondary-button" type="button" aria-label={t.nextWeek} onClick={() => onSelectDate(addDays(selectedDate, 7))}>
+              »
+            </button>
+          </div>
+          <button className="primary-button calendar-add" type="button" onClick={() => onAddEntry(selectedDate)}>
+            <Plus aria-hidden="true" size={16} /> {t.addTime}
           </button>
         </div>
       </div>
@@ -88,11 +94,6 @@ export function DashboardCalendar({
         ))}
       </div>
 
-      <div className="calendar-footer">
-        <button className="primary-button" type="button" onClick={() => onAddEntry(selectedDate)}>
-          {t.addTime}
-        </button>
-      </div>
     </section>
   );
 }

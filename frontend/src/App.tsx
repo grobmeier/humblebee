@@ -839,30 +839,13 @@ export default function App() {
         {activePage === "dashboard" ? (
           <section className="dashboard-page" id="dashboard">
             <div className="dashboard-grid">
-              <section className="main-panel">
-                <DashboardCalendar
-                  language={language}
-                  selectedDate={selectedDate}
-                  t={t.dashboardCalendar}
-                  onAddEntry={onAddEntry}
-                  onSelectDate={(date) => setSelectedDate(atLocalNoon(date))}
-                />
-
-                <DashboardSummary
-                  monthWorkTime={formatHoursMinutes(summaryTotals.monthSeconds)}
-                  weekWorkTime={formatHoursMinutes(summaryTotals.weekSeconds)}
-                />
-                <TimeEntriesEmptyState
-                  entries={timeDay?.entries ?? []}
-                  expandedNoteIds={expandedNoteIds}
-                  language={language}
-                  workItems={workItems}
-                  onDeleteEntry={onDeleteEntry}
-                  onEditEntry={onEditEntry}
-                  onDuplicateEntry={onDuplicateEntry}
-                  onToggleNote={onToggleEntryNote}
-                />
-              </section>
+              <DashboardCalendar
+                language={language}
+                selectedDate={selectedDate}
+                t={t.dashboardCalendar}
+                onAddEntry={onAddEntry}
+                onSelectDate={(date) => setSelectedDate(atLocalNoon(date))}
+              />
 
               <StopwatchSidebar
                 selectedWorkItemId={selectedWorkItemId}
@@ -877,6 +860,23 @@ export default function App() {
                 onStop={onStop}
                 t={t.stopwatch}
               />
+              <div className="dashboard-entries">
+                <DashboardSummary
+                  monthWorkTime={formatHoursMinutes(summaryTotals.monthSeconds)}
+                  weekWorkTime={formatHoursMinutes(summaryTotals.weekSeconds)}
+                  language={language}
+                />
+                <TimeEntriesEmptyState
+                  entries={timeDay?.entries ?? []}
+                  expandedNoteIds={expandedNoteIds}
+                  language={language}
+                  workItems={workItems}
+                  onDeleteEntry={onDeleteEntry}
+                  onEditEntry={onEditEntry}
+                  onDuplicateEntry={onDuplicateEntry}
+                  onToggleNote={onToggleEntryNote}
+                />
+              </div>
             </div>
 
             {error ? <pre className="error-box">{error}</pre> : null}
