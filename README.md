@@ -2,6 +2,8 @@
 
 Local-first CLI time tracking that stays out of your way.
 
+[Support my work on local time tracking](https://github.com/sponsors/grobmeier) · [Discuss paid support](mailto:cg@grobmeier.de?subject=humblebee%20support)
+
 ## Requirements
 
 - Go 1.22+
